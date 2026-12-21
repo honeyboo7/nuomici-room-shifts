@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Them in Order — or the Room Shifts</title>
+<style>
+  html, body {
+    margin: 0; min-height: 100vh; background: #120d1a;
+    display: grid; place-items: center;
+    font-family: system-ui, sans-serif; color: #fff7e8;
+  }
+  main { width: min(1280px, 100vw); }
+  canvas { width: 100%; height: auto; display: block; border-radius: 12px; }
+  p { text-align: center; color: #cdbfa8; font-size: 14px; margin: 10px 16px 18px; }
+  b { color: #ffcf6e; }
+</style>
+</head>
+<body>
+<main>
+  <canvas id="game" width="1280" height="720"></canvas>
+  <p>
+    <b>Read the clue cards</b> — their dot rows say which lock opens first, second, last.
+    Click a lock, dial its 3-digit code, press <b>OPEN</b>.
+    Right code, wrong order? The room <b>shifts</b>: clues move, codes reset, or the order flips.
+    Keys: digits dial, Enter opens, Tab switches lock, H hints, R restarts.
+  </p>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
