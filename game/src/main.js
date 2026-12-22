@@ -35,27 +35,23 @@ function finishRoom() {
   if (game.phase === "room-clear") advanceRoom(game);
 }
 
-// Screenshot moments, each reached by playing: a wrong-order shift, then
-// correct openings, exactly as a player would produce them.
+// Screenshot moments, each reached by playing: the cover freezes the
+// instant a wrong-order opening shifts the study, later frames show the
+// other shift rules and the escape, counts staying consistent throughout.
 function setupShot(name) {
   if (name === "cover") {
-    playLock(3); // right code, wrong order: the study shifts, clues move
+    playLock(3); // right code 391, wrong order: the study shifts NOW
     game.plan = [2, 1, 3];
-    playLock(2); // first lock in the demanded order opens
-    game.plan = [1, 3];
-    selectLock(game, 1);
-    dialCode(1);
-    game.message = "Lock 2 open. Clues say Lock 1 next — wrong order shifts the room.";
-    game.shiftFlash = 0;
-    game.elapsed = 134;
+    game.message = "Right code, wrong order — the room SHIFTS! CLUES MOVE: clue cards swap places.";
+    game.elapsed = 95;
   } else if (name === "conservatory") {
     playLock(3);
     finishRoom();
     playLock(1);
-    game.plan = [3, 2];
+    game.plan = [1, 3, 2];
     selectLock(game, 3);
     dialCode(3);
-    game.message = "The Conservatory re-dials its codes when you err. Lock 3 next.";
+    game.message = "Lock 1 open. The Conservatory re-dials its codes when you err — Lock 3 next.";
     game.shiftFlash = 0;
     game.elapsed = 400;
   } else if (name === "shifted") {
@@ -64,7 +60,10 @@ function setupShot(name) {
     finishRoom();
     playLock(1); // clocktower: demanded order starts at 3, so this flips it
     game.plan = [2, 1, 3];
-    game.message = "Right code, wrong order — the Clocktower flips its dependency!";
+    selectLock(game, 2); // flipped dependency: Lock 2 now opens first
+    dialCode(2);
+    game.message = "ORDER FLIPS! The locks now depend on each other backwards — Lock 2 first.";
+    game.shiftFlash = 0.3;
     game.elapsed = 665;
   } else if (name === "escaped") {
     playLock(3);
@@ -73,6 +72,7 @@ function setupShot(name) {
     playLock(1); // the clocktower shift from the third screenshot
     let guard = 0;
     while (game.phase !== "escaped" && guard++ < 8) finishRoom();
+    game.shiftFlash = 0;
     game.elapsed = 872;
   }
 }
