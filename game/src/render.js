@@ -22,32 +22,32 @@ const LAYOUTS = {
   study: {
     spots: { cabinet: { x: 318, y: 408 }, safe: { x: 668, y: 462 }, door: { x: 1046, y: 392 } },
     notes: [{ x: 238, y: 128 }, { x: 560, y: 112 }, { x: 872, y: 128 }],
-    labels: [["BOOKS", 92, 104], ["CLOCK", 452, 96], ["GLOBE", 884, 528], ["DRAWER", 318, 606], ["DESK", 150, 560]],
+    labels: [["BOOKS", 92, 104], ["CLOCK", 372, 96], ["DESK", 150, 560]],
   },
   plants: {
     spots: { cabinet: { x: 252, y: 446 }, safe: { x: 1036, y: 458 }, door: { x: 640, y: 386 } },
     notes: [{ x: 210, y: 140 }, { x: 640, y: 104 }, { x: 1052, y: 140 }],
-    labels: [["FERNS", 120, 300], ["FOUNTAIN", 428, 606], ["SEED POTS", 252, 606], ["VINES", 1160, 300], ["WATERING CAN", 830, 606]],
+    labels: [["FERNS", 120, 300], ["FOUNTAIN", 428, 606], ["VINES", 1160, 300], ["WATERING CAN", 830, 606]],
   },
   gears: {
     spots: { cabinet: { x: 262, y: 438 }, safe: { x: 1024, y: 452 }, door: { x: 640, y: 440 } },
     notes: [{ x: 236, y: 132 }, { x: 1046, y: 132 }, { x: 438, y: 252 }],
-    labels: [["GEARS", 120, 300], ["PENDULUM", 452, 470], ["BELL", 1152, 250], ["OIL CAN", 262, 606], ["ROPE", 862, 606]],
+    labels: [["GEARS", 120, 300], ["PENDULUM", 452, 470], ["BELL", 1152, 250], ["ROPE", 862, 606]],
   },
   kitchen: {
     spots: { cabinet: { x: 282, y: 438 }, safe: { x: 1022, y: 456 }, door: { x: 656, y: 396 } },
     notes: [{ x: 240, y: 130 }, { x: 580, y: 112 }, { x: 950, y: 130 }],
-    labels: [["STOVE", 452, 520], ["POTS", 120, 300], ["HERBS", 1160, 300], ["PANTRY", 282, 606]],
+    labels: [["STOVE", 452, 520], ["POTS", 120, 300], ["HERBS", 1160, 300]],
   },
   stars: {
     spots: { cabinet: { x: 272, y: 438 }, safe: { x: 1014, y: 456 }, door: { x: 650, y: 396 } },
     notes: [{ x: 236, y: 130 }, { x: 560, y: 112 }, { x: 940, y: 130 }],
-    labels: [["TELESCOPE", 452, 540], ["CHARTS", 120, 300], ["DOME", 650, 96], ["LENSES", 1014, 606]],
+    labels: [["TELESCOPE", 452, 540], ["CHARTS", 120, 300], ["DOME", 650, 96]],
   },
   toys: {
     spots: { cabinet: { x: 286, y: 438 }, safe: { x: 1016, y: 462 }, door: { x: 652, y: 396 } },
     notes: [{ x: 244, y: 130 }, { x: 570, y: 112 }, { x: 944, y: 130 }],
-    labels: [["BLOCKS", 452, 580], ["BALL", 862, 580], ["MUSIC BOX", 120, 320], ["TOYS", 286, 606]],
+    labels: [["BLOCKS", 452, 580], ["BALL", 862, 580], ["MUSIC BOX", 120, 320]],
   },
 };
 
@@ -242,6 +242,7 @@ function drawRoom(ctx, game, room, t) {
   drawDoor(ctx, game, room);
   drawCabinet(ctx, game, room);
   drawSafe(ctx, game, room);
+  if (room.theme === "study") drawStudyLight(ctx, room);
   drawLabels(ctx, room);
   drawClueNotes(ctx, game, room, t);
   drawLockBadges(ctx, game, room, t);
@@ -292,9 +293,10 @@ function drawThemeBackdrop(ctx, game, room, t) {
     ctx.lineTo(472, 364);
     ctx.stroke();
   } else if (room.theme === "plants") {
-    // glass dome arcs + hanging planters
-    ctx.strokeStyle = "rgba(183,226,107,0.5)";
-    ctx.lineWidth = 6;
+    // glass dome arcs + hanging planters (kept faint so the one pink
+    // evidence line never visually chains into the dome ribs)
+    ctx.strokeStyle = "rgba(183,226,107,0.3)";
+    ctx.lineWidth = 5;
     for (const r of [330, 470, 610]) {
       ctx.beginPath();
       ctx.arc(640, 560, r, Math.PI * 1.12, Math.PI * 1.88);
@@ -887,6 +889,37 @@ function drawSafe(ctx, game, room) {
   }
 }
 
+// Cover-frame polish: warm light falling from the study's arched window
+// across the floor, with deeper contact shadows under the furniture.
+function drawStudyLight(ctx, room) {
+  const layout = layoutOf(room);
+  ctx.fillStyle = "rgba(0,0,0,0.4)";
+  for (const spot of Object.values(layout.spots)) {
+    ctx.beginPath();
+    ctx.ellipse(spot.x + 14, 634, 150, 17, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const beam = ctx.createLinearGradient(452, 120, 900, 640);
+  beam.addColorStop(0, "rgba(255,222,150,0.20)");
+  beam.addColorStop(0.55, "rgba(255,214,140,0.10)");
+  beam.addColorStop(1, "rgba(255,214,140,0)");
+  ctx.fillStyle = beam;
+  ctx.beginPath();
+  ctx.moveTo(392, 130);
+  ctx.lineTo(512, 130);
+  ctx.lineTo(980, 640);
+  ctx.lineTo(560, 640);
+  ctx.closePath();
+  ctx.fill();
+  const pool = ctx.createRadialGradient(760, 612, 20, 760, 612, 300);
+  pool.addColorStop(0, "rgba(255,222,150,0.18)");
+  pool.addColorStop(1, "rgba(255,222,150,0)");
+  ctx.fillStyle = pool;
+  ctx.beginPath();
+  ctx.ellipse(760, 612, 300, 42, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
 function drawLabels(ctx, room) {
   ctx.font = "800 12px system-ui, sans-serif";
   for (const [label, x, y] of layoutOf(room).labels) {
@@ -905,26 +938,36 @@ function drawLabels(ctx, room) {
 function drawClueNotes(ctx, game, room, t) {
   const order = demandedOrder(game);
   const layout = layoutOf(room);
+  const w = 176, h = 76;
+
+  // Exactly one evidence line in the whole frame: the selected lock's
+  // clue note -> its badge, trimmed at both ends so it can never read
+  // as a chain through other notes or badges.
+  const selIdx = game.clueOrder.indexOf(game.selectedLock);
+  if (selIdx >= 0 && !game.opened.includes(game.selectedLock)) {
+    const slot = layout.notes[selIdx];
+    const spot = layout.spots[lockById(room, game.selectedLock).spot];
+    const from = { x: slot.x, y: slot.y + h / 2 + 6 };
+    const to = { x: spot.x, y: spot.y - 58 };
+    const dx = to.x - from.x, dy = to.y - from.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const end = { x: to.x - (dx / len) * 44, y: to.y - (dy / len) * 44 };
+    ctx.strokeStyle = PINK;
+    ctx.lineWidth = 6;
+    ctx.setLineDash([13, 9]);
+    ctx.beginPath();
+    ctx.moveTo(from.x, from.y);
+    ctx.quadraticCurveTo((from.x + end.x) / 2, (from.y + end.y) / 2 + 18, end.x, end.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
   layout.notes.forEach((slot, i) => {
     const lockId = game.clueOrder[i];
     const lock = lockById(room, lockId);
     const clue = lock.clues[0];
-    const spot = layout.spots[lock.spot];
     const selected = game.selectedLock === lockId && !game.opened.includes(lockId);
-    const w = 176, h = 76;
     const x = slot.x - w / 2, y = slot.y - h / 2;
-
-    // only the selected lock gets an evidence line, thick and pink
-    if (selected) {
-      ctx.strokeStyle = PINK;
-      ctx.lineWidth = 6;
-      ctx.setLineDash([13, 9]);
-      ctx.beginPath();
-      ctx.moveTo(slot.x, y + h);
-      ctx.quadraticCurveTo((slot.x + spot.x) / 2, (slot.y + spot.y) / 2 + 30, spot.x, spot.y - 52);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
     // ghost outline where the note sat before the room shifted
     if (game.ghostClues && game.shiftFlash > 0.02) {
       ctx.strokeStyle = "rgba(255,122,89,0.8)";
@@ -1105,6 +1148,8 @@ function drawBottomStrip(ctx, game, room, t) {
     ctx.lineWidth = 2;
     ctx.stroke();
     if (item) drawItemGlyph(ctx, item, x + 29, 694);
+    // empty inventory reads as "36 finds still hidden", not as a void
+    else if (game.inventory.length === 0) text(ctx, "?", x + 29, 694, 20, "rgba(232,176,75,0.55)", "center", 900);
     else text(ctx, "·", x + 29, 694, 20, "#4a3a5e", "center", 900);
   }
 }
@@ -1250,11 +1295,11 @@ function drawShiftStamp(ctx, game) {
   ctx.translate(632, 548);
   ctx.rotate(-0.05);
   ctx.globalAlpha = 1;
-  ctx.fillStyle = "#ff7a59";
+  ctx.fillStyle = "#ff6a45";
   rr(ctx, -210, -46, 420, 92, 16);
   ctx.fill();
   ctx.strokeStyle = "#fff7e8";
-  ctx.lineWidth = 5;
+  ctx.lineWidth = 7;
   ctx.stroke();
   text(ctx, "⚠ ROOM SHIFTED!", 0, -16, 41, "#fff", "center", 900);
   const rule = SHIFT_RULES[currentRoom(game).shiftRule];
@@ -1279,21 +1324,21 @@ function drawRoomClear(ctx, game, room) {
 function drawEscaped(ctx, game) {
   // translucent card: the opened room stays visible on both sides
   ctx.fillStyle = "rgba(29,22,38,0.88)";
-  rr(ctx, 410, 196, 460, 316, 18);
+  rr(ctx, 420, 188, 440, 300, 18);
   ctx.fill();
   ctx.strokeStyle = BRASS;
   ctx.lineWidth = 3;
   ctx.stroke();
-  text(ctx, "🎉 YOU ESCAPED!", 640, 244, 40, INK, "center", 900);
-  text(ctx, "All 6 shifting rooms, in order.", 640, 284, 17, DIM, "center", 600);
+  text(ctx, "🎉 YOU ESCAPED!", 640, 236, 40, INK, "center", 900);
+  text(ctx, "All 6 shifting rooms, in order.", 640, 276, 17, DIM, "center", 600);
   const lines = [
     `Time ${formatTime(game.elapsed)}`,
     `Mistakes ${game.mistakes} · Room shifts ${game.shifts}`,
     `Items found ${game.inventory.length} / ${TOTALS.items}`,
     `Rating ${rating(game)}`,
   ];
-  lines.forEach((line, i) => text(ctx, line, 640, 330 + i * 36, 21, BRASS, "center", 800));
-  text(ctx, "Play again", 640, 488, 15, DIM, "center", 700);
+  lines.forEach((line, i) => text(ctx, line, 640, 322 + i * 36, 21, BRASS, "center", 800));
+  text(ctx, "Play again", 640, 468, 15, DIM, "center", 700);
 }
 
 // ---- input hit-testing --------------------------------------------------
